@@ -1,5 +1,54 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { profile, links, projects, experience, education, skillGroups, learning, about } from './data/content.js'
+
+function MotionEffects() {
+  useEffect(() => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const targets = document.querySelectorAll('.hero-copy > *, .hero-art, .hero-meta, .section-title, .project-card, .about-grid > *, .skill-group, .learning-row, .timeline-item, .education-item, .academic-stat, .contact-inner, .contact-side')
+    targets.forEach((el, i) => {
+      el.classList.add('reveal')
+      if (el.classList.contains('project-card') || el.classList.contains('skill-group') || el.classList.contains('timeline-item') || el.classList.contains('education-item')) {
+        el.style.setProperty('--reveal-delay', `${(i % 6) * 75}ms`)
+      }
+    })
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      targets.forEach(el => el.classList.add('is-visible'))
+      return
+    }
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible')
+          observer.unobserve(entry.target)
+        }
+      })
+    }, { threshold: 0.12, rootMargin: '0px 0px -45px 0px' })
+    targets.forEach(el => observer.observe(el))
+
+    const updateScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      document.documentElement.style.setProperty('--scroll-progress', max > 0 ? `${(window.scrollY / max) * 100}%` : '0%')
+      document.body.classList.toggle('has-scrolled', window.scrollY > 24)
+    }
+    updateScroll()
+    window.addEventListener('scroll', updateScroll, { passive: true })
+
+    const art = document.querySelector('.hero-art')
+    const moveArt = event => {
+      const rect = art.getBoundingClientRect()
+      art.style.setProperty('--pointer-x', `${((event.clientX - rect.left) / rect.width) * 100}%`)
+      art.style.setProperty('--pointer-y', `${((event.clientY - rect.top) / rect.height) * 100}%`)
+    }
+    if (art && window.matchMedia('(pointer: fine)').matches) art.addEventListener('pointermove', moveArt)
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', updateScroll)
+      if (art) art.removeEventListener('pointermove', moveArt)
+    }
+  }, [])
+  return <div className="scroll-progress" aria-hidden="true" />
+}
 
 function Arrow({ diagonal = false }) {
   return <span aria-hidden="true">{diagonal ? '↗' : '→'}</span>
@@ -47,4 +96,4 @@ function Contact() {
  return <section className="contact-section" id="contact"><div className="contact-inner"><span className="eyebrow">05 / HAVE A PROJECT IN MIND?</span><h2>Let’s make<br/><em>something</em> happen.</h2><p>I’m always happy to connect, learn about interesting work and explore opportunities to grow.</p><div className="contact-links"><a href={links.github} target="_blank" rel="noreferrer">GITHUB <Arrow diagonal/></a>{links.linkedin && <a href={links.linkedin} target="_blank" rel="noreferrer">LINKEDIN <Arrow diagonal/></a>}{links.email && <a href={`mailto:${links.email}`}>EMAIL ME <Arrow diagonal/></a>}</div></div><div className="contact-side">HAVE A GOOD IDEA?<br/>LET’S BUILD IT.</div></section>
 }
 function Footer() { return <footer className="footer"><a href="#top" className="wordmark"><span className="mark">A.</span><span>MUHAMMED AAMIR<small>COMPUTER SCIENCE & ENGINEERING</small></span></a><span>DESIGNED WITH CURIOSITY · © {new Date().getFullYear()}</span><a href="#top">BACK TO TOP ↑</a></footer> }
-export default function App() { return <><Header/><main><Hero/><Work/><About/><Skills/><Journey/><Contact/></main><Footer/></> }
+export default function App() { return <><MotionEffects/><Header/><main><Hero/><Work/><About/><Skills/><Journey/><Contact/></main><Footer/></> }
