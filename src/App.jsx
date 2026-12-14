@@ -20,6 +20,7 @@ function MotionEffects() {
     const targets = document.querySelectorAll('.hero-copy > *, .hero-art, .hero-meta, .section-title, .project-card, .project-visual, .about-grid > *, .about-lead, .about-body, .skill-group, .learning-row, .timeline-item, .education-item, .academic-stat, .contact-inner, .contact-inner h2, .contact-side')
     targets.forEach((el, i) => {
       el.classList.add('reveal')
+      if (el.matches('.project-visual, .hero-art, .contact-inner h2')) el.classList.add('reveal-zoom')
       if (el.classList.contains('project-card') || el.classList.contains('skill-group') || el.classList.contains('timeline-item') || el.classList.contains('education-item')) {
         el.style.setProperty('--reveal-delay', `${(i % 6) * 75}ms`)
       }
