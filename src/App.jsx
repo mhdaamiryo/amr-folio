@@ -95,7 +95,42 @@ function Hero() {
  <div className="hero-meta"><span>BASED IN {profile.location.toUpperCase()}</span><span>SCROLL TO DISCOVER ↓</span><span>PORTFOLIO — 2026</span></div></section>
 }
 function Work() {
- return <section className="section work-section" id="work"><SectionTitle index="01" eyebrow="THE THINGS I MAKE" title="Selected work." note="A few experiments, builds and collaborations — each one taught me something new."/><div className="project-grid">{projects.map(p=><article className="project-card" key={p.id}><ProjectVisual project={p}/><div className="project-info"><div className="project-meta"><span>{p.number} — {p.category}</span><span className="project-label">{p.label}</span></div><h3>{p.title}</h3><p>{p.description}</p><div className="project-tags">{p.stack.map(s=><span key={s}>{s}</span>)}</div>{p.highlights.length>0 && <ul className="project-highlights">{p.highlights.map(h=><li key={h}>{h}</li>)}</ul>}<div className="project-links">{p.live && <a href={p.live} target="_blank" rel="noreferrer">LIVE PROJECT <Arrow diagonal/></a>}{p.url && <a href={p.url} target="_blank" rel="noreferrer">SOURCE CODE <Arrow diagonal/></a>}</div></div></article>)}</div></section>
+ const [systemOpen, setSystemOpen] = useState(false)
+ useEffect(() => {
+   const section = document.querySelector('.work-section')
+   if (!section || !('IntersectionObserver' in window)) { setSystemOpen(true); return }
+   const observer = new IntersectionObserver(([entry]) => {
+     if (entry.isIntersecting) {
+       setSystemOpen(true)
+       observer.disconnect()
+     }
+   }, { threshold: 0.16 })
+   observer.observe(section)
+   return () => observer.disconnect()
+ }, [])
+ return <section className={`section work-section ${systemOpen ? 'work-system-open' : ''}`} id="work">
+   <SectionTitle index="01" eyebrow="THE THINGS I MAKE" title="Selected work." note="A few experiments, builds and collaborations — each one taught me something new."/>
+   <div className="work-system">
+     <div className="work-system-window">
+       <div className="work-system-bar">
+         <div className="work-window-controls"><i/><i/><i/></div>
+         <span>AMR_WORKSPACE / SELECTED_PROJECTS</span>
+         <span className="work-system-live"><i/> SYSTEM READY</span>
+       </div>
+       <div className="work-system-toolbar"><span>PROJECT DIRECTORY</span><span>{String(projects.length).padStart(2,'0')} ITEMS</span><span>2024 — 2026</span></div>
+       <div className="work-system-list">
+         {projects.map(p=><a className="work-system-row" href={`#project-${p.id}`} key={p.id}>
+           <span className="work-row-number">{p.number}</span>
+           <span className="work-row-name">{p.title}</span>
+           <span className="work-row-category">{p.category}</span>
+           <span className="work-row-arrow">↗</span>
+         </a>)}
+       </div>
+       <div className="work-system-footer"><span>INDEX / AAMIR.PORTFOLIO</span><span>END OF DIRECTORY</span></div>
+     </div>
+   </div>
+   <div className="project-grid">{projects.map(p=><article className="project-card" id={`project-${p.id}`} key={p.id}><ProjectVisual project={p}/><div className="project-info"><div className="project-meta"><span>{p.number} — {p.category}</span><span className="project-label">{p.label}</span></div><h3>{p.title}</h3><p>{p.description}</p><div className="project-tags">{p.stack.map(s=><span key={s}>{s}</span>)}</div>{p.highlights.length>0 && <ul className="project-highlights">{p.highlights.map(h=><li key={h}>{h}</li>)}</ul>}<div className="project-links">{p.live && <a href={p.live} target="_blank" rel="noreferrer">LIVE PROJECT <Arrow diagonal/></a>}{p.url && <a href={p.url} target="_blank" rel="noreferrer">SOURCE CODE <Arrow diagonal/></a>}</div></div></article>)}</div>
+ </section>
 }
 function About() {
  return <section className="section about-section" id="about"><SectionTitle index="02" eyebrow="A LITTLE INTRODUCTION" title="Curiosity, meet code."/><div className="about-grid"><div className="about-lead">Not an expert at everything.<br/><span>Always learning something.</span></div><div className="about-body">{about.map(p=><p key={p}>{p}</p>)}<div className="about-stamp">CURRENTLY<br/><strong>LEARNING<br/>BY DOING.</strong></div></div></div></section>
