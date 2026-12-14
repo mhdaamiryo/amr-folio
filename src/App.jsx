@@ -1,10 +1,23 @@
 import { useEffect, useState } from 'react'
 import { profile, links, projects, experience, education, skillGroups, learning, about } from './data/content.js'
 
+function IntroSequence() {
+  const [visible, setVisible] = useState(true)
+  useEffect(() => {
+    const timer = window.setTimeout(() => setVisible(false), 1900)
+    return () => window.clearTimeout(timer)
+  }, [])
+  return <div className={`intro-screen ${visible ? 'intro-active' : 'intro-exit'}`} aria-hidden="true">
+    <div className="intro-top"><span>AMR / PORTFOLIO</span><span>2026 — 2027</span></div>
+    <div className="intro-center"><span className="intro-kicker">A DIGITAL INTRODUCTION</span><strong>MUHAMMED<br/><em>AAMIR.</em></strong><span className="intro-line"><i/></span></div>
+    <div className="intro-bottom"><span>DESIGNING · DEVELOPING · LEARNING</span><span>PLEASE WAIT</span></div>
+  </div>
+}
+
 function MotionEffects() {
   useEffect(() => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const targets = document.querySelectorAll('.hero-copy > *, .hero-art, .hero-meta, .section-title, .project-card, .about-grid > *, .skill-group, .learning-row, .timeline-item, .education-item, .academic-stat, .contact-inner, .contact-side')
+    const targets = document.querySelectorAll('.hero-copy > *, .hero-art, .hero-meta, .section-title, .project-card, .project-visual, .about-grid > *, .about-lead, .about-body, .skill-group, .learning-row, .timeline-item, .education-item, .academic-stat, .contact-inner, .contact-inner h2, .contact-side')
     targets.forEach((el, i) => {
       el.classList.add('reveal')
       if (el.classList.contains('project-card') || el.classList.contains('skill-group') || el.classList.contains('timeline-item') || el.classList.contains('education-item')) {
@@ -96,4 +109,4 @@ function Contact() {
  return <section className="contact-section" id="contact"><div className="contact-inner"><span className="eyebrow">05 / HAVE A PROJECT IN MIND?</span><h2>Let’s make<br/><em>something</em> happen.</h2><p>I’m always happy to connect, learn about interesting work and explore opportunities to grow.</p><div className="contact-links"><a href={links.github} target="_blank" rel="noreferrer">GITHUB <Arrow diagonal/></a>{links.linkedin && <a href={links.linkedin} target="_blank" rel="noreferrer">LINKEDIN <Arrow diagonal/></a>}{links.email && <a href={`mailto:${links.email}`}>EMAIL ME <Arrow diagonal/></a>}</div></div><div className="contact-side">HAVE A GOOD IDEA?<br/>LET’S BUILD IT.</div></section>
 }
 function Footer() { return <footer className="footer"><a href="#top" className="wordmark"><span className="mark">A.</span><span>MUHAMMED AAMIR<small>COMPUTER SCIENCE & ENGINEERING</small></span></a><span>DESIGNED WITH CURIOSITY · © {new Date().getFullYear()}</span><a href="#top">BACK TO TOP ↑</a></footer> }
-export default function App() { return <><MotionEffects/><Header/><main><Hero/><Work/><About/><Skills/><Journey/><Contact/></main><Footer/></> }
+export default function App() { return <><IntroSequence/><MotionEffects/><Header/><main><Hero/><Work/><About/><Skills/><Journey/><Contact/></main><Footer/></> }
